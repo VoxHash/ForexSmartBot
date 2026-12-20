@@ -62,6 +62,16 @@ if not _SKIP_HEAVY_ML:
         import warnings
         warnings.warn(f"Transformer strategy not available: {e}")
 
+TIMESFM_AVAILABLE = False
+TimesFMForecastStrategy = None
+if not _SKIP_HEAVY_ML:
+    try:
+        from .timesfm_forecast import TIMESFM_AVAILABLE, TimesFMForecastStrategy
+    except (ImportError, OSError, RuntimeError) as e:
+        TimesFMForecastStrategy = None
+        import warnings
+        warnings.warn(f"TimesFM strategy not available: {e}")
+
 try:
     from .rl_strategy import RLStrategy
     RL_AVAILABLE = True
@@ -108,6 +118,8 @@ if ENSEMBLE_AVAILABLE:
     STRATEGIES['Ensemble_ML_Strategy'] = EnsembleMLStrategy
 if TRANSFORMER_AVAILABLE:
     STRATEGIES['Transformer_Strategy'] = TransformerStrategy
+if TIMESFM_AVAILABLE:
+    STRATEGIES['TimesFM_Forecast'] = TimesFMForecastStrategy
 if RL_AVAILABLE:
     STRATEGIES['RL_Strategy'] = RLStrategy
 if MULTI_TIMEFRAME_AVAILABLE:
@@ -119,7 +131,7 @@ RISK_LEVELS = {
     'Medium_Risk': ['Scalping_MA', 'RSI_Reversion', 'BreakoutATR'],
     'High_Risk': ['Momentum_Breakout', 'News_Trading', 'Fear_Index', 'ML_Adaptive_SuperTrend', 'Adaptive_Trend_Flow',
                   'LSTM_Strategy', 'SVM_Strategy', 'Ensemble_ML_Strategy', 'Transformer_Strategy', 
-                  'RL_Strategy', 'Multi_Timeframe']
+                  'TimesFM_Forecast', 'RL_Strategy', 'Multi_Timeframe']
 }
 
 def get_strategy(name: str, **params):
