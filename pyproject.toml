@@ -54,6 +54,9 @@ ml = [
     "stable-baselines3>=2.2.0",
     "numba>=0.59.0",
 ]
+forecast = [
+    "timesfm[torch]>=3.0.2",
+]
 remote = [
     "flask>=3.0.0",
     "flask-cors>=4.0.0",

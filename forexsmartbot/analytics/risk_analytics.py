@@ -199,16 +199,19 @@ class RiskAnalytics:
             }
             
         mean_return = np.mean(returns)
-        std_return = np.std(returns)
+        std_return = np.std(returns, ddof=1)
         
-        # Sharpe ratio (assuming risk-free rate of 2%)
-        risk_free_rate = 0.02 / 252  # Daily risk-free rate
+        # Sharpe ratio (assuming risk-free rate of 2%). Returns are in percent,
+        # so the daily risk-free rate must be in percent too.
+        risk_free_rate = 2.0 / 252
         sharpe = (mean_return - risk_free_rate) / std_return if std_return > 0 else 0.0
         sharpe *= np.sqrt(252)  # Annualize
         
-        # Sortino ratio (downside deviation)
-        downside_returns = returns[returns < 0]
-        downside_std = np.std(downside_returns) if len(downside_returns) > 0 else 0.0
+        # Sortino ratio: downside deviation is the root mean square of the
+        # shortfalls below the risk-free rate over every return, not the
+        # standard deviation of the losing returns alone.
+        shortfalls = np.minimum(0.0, returns - risk_free_rate)
+        downside_std = float(np.sqrt(np.mean(shortfalls ** 2)))
         sortino = (mean_return - risk_free_rate) / downside_std if downside_std > 0 else 0.0
         sortino *= np.sqrt(252)  # Annualize
         

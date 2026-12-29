@@ -121,12 +121,13 @@ class PerformanceTracker:
             return 0.0
             
         excess_returns = [r - risk_free_rate / 252 for r in returns]
-        downside_returns = [r for r in excess_returns if r < 0]
+        # Downside deviation: root mean square of the shortfalls over every return.
+        downside_deviation = np.sqrt(np.mean([min(0.0, r) ** 2 for r in excess_returns]))
         
-        if len(downside_returns) == 0 or np.std(downside_returns) == 0:
+        if downside_deviation == 0:
             return 0.0
             
-        return np.sqrt(252) * np.mean(excess_returns) / np.std(downside_returns)
+        return np.sqrt(252) * np.mean(excess_returns) / downside_deviation
         
     def _calculate_max_drawdown(self, strategy_name: str) -> float:
         """Calculate maximum drawdown from equity curve."""
